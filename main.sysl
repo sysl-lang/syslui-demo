@@ -452,7 +452,7 @@ report(what: string, ns: u64, per: u64, n: int)
     val us = real(ns) / 1000.0
     val budget = us / 16667.0 * 100.0
 
-    print(s"${what}: ${us} us, ${per} allocations, ${real(ns) / real(n)} ns a node, ${budget}% of a 60 Hz frame")
+    println(s"${what}: ${us} us, ${per} allocations, ${real(ns) / real(n)} ns a node, ${budget}% of a 60 Hz frame")
 end report
 
 main(args: []string) -> Result[unit, string]
@@ -557,12 +557,12 @@ main(args: []string) -> Result[unit, string]
 
         if !surf.write_png(name) then return Err("the screenshot could not be written")
 
-        print(s"wrote ${name}")
+        println(s"wrote ${name}")
 
         return Ok(())
 
     if bench
-        print(s"${n} rows, ${nodes(n)} boxed nodes, ${WIDTH}x${HEIGHT}")
+        println(s"${n} rows, ${nodes(n)} boxed nodes, ${WIDTH}x${HEIGHT}")
 
         val (bns, ba) = build_cost(m, rows, 200)
 
@@ -574,8 +574,8 @@ main(args: []string) -> Result[unit, string]
 
         val uns = upload_cost(tex, surf, 200)
 
-        print(s"upload             : ${real(uns) / 1000.0} us, ${usize(WIDTH * HEIGHT * 4) / 1024usize} KiB, ${real(uns) / 1000.0 / 16667.0 * 100.0}% of a 60 Hz frame")
-        print(s"allocations ${allocs()}, frees ${frees()}, live ${allocs() - frees()}")
+        println(s"upload             : ${real(uns) / 1000.0} us, ${usize(WIDTH * HEIGHT * 4) / 1024usize} KiB, ${real(uns) / 1000.0 / 16667.0 * 100.0}% of a 60 Hz frame")
+        println(s"allocations ${allocs()}, frees ${frees()}, live ${allocs() - frees()}")
 
         return Ok(())
 
