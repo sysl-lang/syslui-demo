@@ -1,0 +1,12 @@
+@tests
+
+import sh.sysl.sdl3.{KMOD_CTRL, KMOD_GUI, KMOD_SHIFT}
+
+@test("the copy key is the program's while no field has the keyboard, and the field's while one does")
+copy_key()
+    assert(copies(u32(u8('c')), KMOD_GUI, false))
+    assert(copies(u32(u8('c')), KMOD_CTRL, false))
+    assert(!copies(u32(u8('c')), KMOD_GUI, true))
+    assert(!copies(u32(u8('c')), KMOD_CTRL, true))
+    assert(!copies(u32(u8('c')), KMOD_SHIFT, false))
+    assert(!copies(u32(u8('v')), KMOD_GUI, false))

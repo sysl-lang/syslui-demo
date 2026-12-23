@@ -18,7 +18,7 @@
 //     sysl build . --lib ../syslui
 
 import sh.sysl.ui.*
-import sh.sysl.ui_sdl.{app, run, stop}
+import sh.sysl.ui_sdl.{app, run, stop, typing}
 import sh.sysl.plutovg
 import sh.sysl.sdl3.{Renderer, Texture, Window, PixelFormat, TextureAccess, rgb, init,
                      create_window, poll_event, Event, EventKind, ticks_ns, error, set_hint,
@@ -589,6 +589,11 @@ end main
 // driver that guessed would be wrong for the second program that used it.
 private shortcuts(m: &Model) -> &Fn(Event) -> bool = e -> handled(m, e)
 
+// Whether a key is this program's to copy with: ⌘C or Ctrl+C while no field has the keyboard. A field
+// that has it copies what is selected in it, and the key is left to it.
+copies(code: u32, mods: u16, in_field: bool) -> bool =
+    code == 99u32 && (mods & (KMOD_GUI | KMOD_CTRL)) != 0u16 && !in_field
+
 private handled(m: &Model, e: Event) -> bool
     val kind = e.kind()
 
@@ -597,10 +602,9 @@ private handled(m: &Model, e: Event) -> bool
 
         return true
 
-    // **⌘C on a Mac, Ctrl+C elsewhere**, and the program rather than the toolkit does it: a
-    // selection is geometry, and the clipboard is the window system's.
-    if kind == EventKind.KeyDown && e.key_code() == 99u32 &&
-       (e.key_mod() & (KMOD_GUI | KMOD_CTRL)) != 0u16
+    // **⌘C on a Mac, Ctrl+C elsewhere**, and the program rather than the toolkit does it for the lines
+    // that can be selected: a selection is geometry, and the clipboard is the window system's.
+    if kind == EventKind.KeyDown && copies(e.key_code(), e.key_mod(), typing())
         val picked = picked_text(m)
 
         if picked != "" then set_clipboard_text(picked)
